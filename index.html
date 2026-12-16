@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACKTHORN // Тактическая сеть, FLIR-разведка и хроника операций</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-dark">
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="tactical-grid-bg" aria-hidden="true"></div>
+
+  <!-- Top HUD Navigation -->
+  <header class="hud-header" id="topHeader">
+    <div class="hud-header-inner">
+      <a href="#hero" class="brand-lockup" id="brandHomeLink">
+        <span class="status-dot status-crimson pulse"></span>
+        <span class="brand-code">BLACKTHORN</span>
+        <span class="brand-sep">//</span>
+        <span class="brand-sub">ПРОЕКТ «СИНЯЯ РОЗА»</span>
+      </a>
+
+      <nav class="hud-nav" aria-label="Основная навигация">
+        <button type="button" class="nav-pill active" data-section="reader">Хроника (4 акта)</button>
+        <button type="button" class="nav-pill" data-section="network">Сеть связей (15)</button>
+        <button type="button" class="nav-pill" data-section="dossiers">Отряд и Досье</button>
+        <button type="button" class="nav-pill" data-section="intel">FLIR и Карта</button>
+      </nav>
+
+      <div class="hud-audio-cluster">
+        <button type="button" class="audio-btn" id="soundToggleBtn" aria-pressed="true" title="Включить или отключить тактические звуки (Клавиша M)">
+          <span class="status-dot status-emerald" id="soundStatusDot"></span>
+          <span id="soundToggleLabel">ЗВУК: ВКЛ</span>
+        </button>
+        <button type="button" class="audio-btn" id="ambientToggleBtn" aria-pressed="false" title="Фоновый шум ротора UH-60 / бункера">
+          <span id="ambientToggleLabel">ФОН: ВЫКЛ</span>
+        </button>
+        <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="45" aria-label="Громкость звука" title="Громкость тактического аудио" />
+        <span class="telemetry-chip mono" id="globalProgressBadge">ПРОГРЕСС: 0%</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- Hero Dossier Banner (заставка.txt + image_99ed43.jpg + image_9d5c51.jpg) -->
+    <section id="hero" class="hero-section">
+      <div class="hero-media-wrap">
+        <img src="assets/hero-mountains.jpg" alt="Эскадрилья UH-60 Blackhawk в заснеженных горах" class="hero-img" />
+        <div class="hero-overlay"></div>
+        <div class="hud-corner tl"></div>
+        <div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div>
+        <div class="hud-corner br"></div>
+      </div>
+
+      <div class="hero-grid-layout">
+        <div class="hero-content">
+          <div class="classification-bar">
+            <span class="badge badge-crimson">ПРОЕКТ «СИНЯЯ РОЗА» · ДОСТУП ОГРАНИЧЕН</span>
+            <span class="badge badge-amber">ЧВК «BLACKTHORN»</span>
+            <span class="badge badge-emerald">ОТРЯД «МЕТАЛЛ» // В ВОЗДУХЕ</span>
+          </div>
+
+          <h1 class="hero-title oswald">BLACK<span>THORN</span></h1>
+          <div class="hero-sub-kicker mono">Оперативная группа спецназначения</div>
+
+          <blockquote class="hero-tagline">
+            Их готовили убивать. Их превратили в оружие. Теперь они — единственные, кто знает правду о докторе Крейвене, и единственные, кто способен его остановить.
+          </blockquote>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="heroStartReading">
+              <span>Открыть Хронику</span>
+              <span class="mono">→</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="heroOpenNetwork">
+              <span>Тактическая сеть (15 узлов)</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="heroOpenFlir">
+              <span>FLIR-разведка и Карта</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Floating Glassmorphic HUD Widgets (image_9d5c51.jpg style) -->
+        <div class="hero-widgets">
+          <div class="glass-widget">
+            <div class="widget-head mono">
+              <span class="status-dot status-emerald pulse"></span>
+              <span>ГОТОВНОСТЬ ГРУППЫ</span>
+            </div>
+            <div class="widget-value oswald">15 / 15 <span class="text-emerald mono text-xs">АКТИВНЫ</span></div>
+            <div class="widget-sub">Штаб, «Металл», 160-й полк, Кондор</div>
+          </div>
+
+          <div class="glass-widget">
+            <div class="widget-head mono">
+              <span class="status-dot status-amber"></span>
+              <span>КАНАЛ СВЯЗИ // КОНДОР</span>
+            </div>
+            <div class="widget-value mono text-amber" id="heroRadioReadout">ЧАСТОТА 148.925 МГц</div>
+            <button type="button" class="widget-action-btn mono" id="heroRadioPingBtn">▶ ЗАПРОСИТЬ ЭФИР</button>
+          </div>
+
+          <div class="glass-widget danger-widget">
+            <div class="widget-head mono">
+              <span class="status-dot status-crimson pulse"></span>
+              <span>ПРИОРИТЕТНАЯ ЦЕЛЬ</span>
+            </div>
+            <div class="widget-value oswald text-crimson">DR. KRAVEN // БОО</div>
+            <div class="widget-sub">Синдикат «Соединение» · Сибирь / О’Нил</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: CINEMATIC CHAPTER READER -->
+    <section id="section-reader" class="workspace-section active">
+      <div class="reader-layout" id="readerLayout">
+        <aside class="reader-sidebar" id="readerSidebar">
+          <div class="panel-header">
+            <span class="mono text-amber">// НАВИГАЦИЯ ПО АКТАМ</span>
+          </div>
+          <div class="chapter-list" id="chapterList"></div>
+
+          <div class="sidebar-intel-box">
+            <div class="mono text-xs text-muted">СТАТУС ЧТЕНИЯ</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="sidebarProgressFill"></div>
+            </div>
+            <div class="progress-meta mono">
+              <span id="sidebarProgressText">0% прочитано</span>
+              <span id="sidebarWordCount">0 слов</span>
+            </div>
+            <div class="shortcut-hint mono">Горячие клавиши: ← / → главы · F фокус · M звук</div>
+          </div>
+        </aside>
+
+        <article class="reader-main">
+          <div class="reader-toolbar" id="readerToolbar">
+            <div class="toolbar-left">
+              <span class="badge badge-amber mono" id="activeChapterCode">АКТ 01</span>
+              <span class="read-time mono" id="activeReadTime">~8 мин чтения</span>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="font-control-group" role="group" aria-label="Размер шрифта">
+                <button type="button" class="tool-btn" id="fontDecBtn" title="Уменьшить шрифт">A-</button>
+                <span class="font-size-label mono" id="fontSizeLabel">18px</span>
+                <button type="button" class="tool-btn" id="fontIncBtn" title="Увеличить шрифт">A+</button>
+              </div>
+
+              <button type="button" class="tool-btn" id="redactedModeBtn" aria-pressed="false" title="Скрыть секретные имена и термины цензурой">
+                <span class="status-dot status-crimson"></span>
+                <span>Цензура: ВЫКЛ</span>
+              </button>
+
+              <button type="button" class="tool-btn" id="focusModeBtn" aria-pressed="false" title="Режим полного погружения (Клавиша F)">
+                <span>Режим фокуса</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="chapter-progress-bar">
+            <div class="chapter-progress-fill" id="chapterProgressFill"></div>
+          </div>
+
+          <div class="reader-paper" id="readerPaper">
+            <div class="chapter-header-block">
+              <div class="chapter-kicker mono" id="chapterKicker">АРХИВНАЯ ЗАПИСЬ // ПОЛНЫЙ ТЕКСТ</div>
+              <h2 class="chapter-title" id="chapterTitle">Акт I: Пробуждение и Побег</h2>
+              <div class="chapter-meta-row mono" id="chapterMetaRow"></div>
+            </div>
+
+            <div class="chapter-body" id="chapterBody"></div>
+
+            <div class="chapter-footer-nav">
+              <button type="button" class="btn btn-secondary" id="prevChapterBtn">← Предыдущая глава</button>
+              <button type="button" class="btn btn-primary" id="nextChapterBtn">Следующая глава →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE DRAGGABLE NODE NETWORK (персы.txt) -->
+    <section id="section-network" class="workspace-section">
+      <div class="section-head">
+        <div>
+          <div class="mono text-amber">// ИНТЕРАКТИВНАЯ ГРАФ-СЕТЬ ЧВК «BLACKTHORN»</div>
+          <h2 class="section-title">Тактическая сеть связей</h2>
+          <p class="section-desc">Перетаскивайте узлы, масштабируйте карту колесом мыши и нажимайте на любую карточку, чтобы открыть полное HUD-досье.</p>
+        </div>
+        <div class="filter-bar compact-filters" id="networkFilters">
+          <button type="button" class="filter-chip active" data-net-filter="all">Все узлы (15)</button>
+          <button type="button" class="filter-chip" data-net-filter="command">Штаб и руководство</button>
+          <button type="button" class="filter-chip" data-net-filter="operators">Оперативники и экипаж</button>
+          <button type="button" class="filter-chip" data-net-filter="targets">Цели и угрозы</button>
+        </div>
+      </div>
+
+      <div class="network-viewport" id="networkViewport">
+        <div class="network-sidebar">
+          <div class="network-brand">
+            <span class="network-brand-icon">❖</span>
+            <span class="mono">BLACKTHORN NET</span>
+          </div>
+          <ul class="legend-list">
+            <li class="legend-item"><span class="legend-dot dot-hq"></span> Штаб / ЧВК</li>
+            <li class="legend-item"><span class="legend-dot dot-director"></span> Руководство</li>
+            <li class="legend-item"><span class="legend-dot dot-public"></span> Публичный сектор</li>
+            <li class="legend-item"><span class="legend-dot dot-funding"></span> Инвестор</li>
+            <li class="legend-item"><span class="legend-dot dot-operator"></span> Оперативный состав</li>
+            <li class="legend-item"><span class="legend-dot dot-target"></span> Главная цель / Враг</li>
+            <li class="legend-item"><span class="legend-dot dot-unknown"></span> Бывший субъект</li>
+          </ul>
+        </div>
+
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" id="zoomInBtn" title="Приблизить">+</button>
+          <button type="button" class="zoom-btn" id="zoomOutBtn" title="Отдалить">−</button>
+          <button type="button" class="zoom-btn" id="zoomResetBtn" title="Сбросить вид">⟲</button>
+        </div>
+
+        <div class="node-canvas" id="nodeCanvas">
+          <svg id="connectionsSvg"></svg>
+          <div id="nodesLayer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SQUAD SHOWCASE (image_9d2d97.jpg) + 15 DOSSIERS + ORGANIZATIONS -->
+    <section id="section-dossiers" class="workspace-section">
+      <!-- 5 Pillars Strip -->
+      <div class="pillars-strip">
+        <div class="pillar-item"><span class="oswald">КОМАНДА</span><small>Взаимодействие, роли и поддержка внутри группы</small></div>
+        <div class="pillar-item"><span class="oswald">ТАКТИКА</span><small>Сценарии, маршруты и решения в динамике</small></div>
+        <div class="pillar-item"><span class="oswald">СВЯЗЬ</span><small>Координация с «Кондором» и «Мерлином»</small></div>
+        <div class="pillar-item"><span class="oswald">ФИЗИКА</span><small>Выносливость, движение и работа с нагрузкой</small></div>
+        <div class="pillar-item"><span class="oswald">ДИСЦИПЛИНА</span><small>Скрытность, порядок и субординация</small></div>
+      </div>
+
+      <!-- НАПРАВЛЕНИЯ (Directions Accordion + Image) -->
+      <div class="directions-block">
+        <div class="section-head">
+          <div>
+            <div class="mono text-amber">// ПРОФИЛЬ ПОДГОТОВКИ «BLACKTHORN»</div>
+            <h2 class="section-title oswald">НАПРАВЛЕНИЯ</h2>
+          </div>
+        </div>
+        <div class="directions-grid">
+          <div class="directions-media">
+            <img src="assets/hero-blackhawk.jpg" alt="Тактическая подготовка Blackthorn" />
+            <div class="directions-media-caption mono">ОТРЯД «МЕТАЛЛ» // ПОДГОТОВКА ПЕРВОГО ЭШЕЛОНА</div>
+          </div>
+          <div class="directions-accordions" id="directionsAccordions"></div>
+        </div>
+      </div>
+
+      <!-- ЛЮДИ (Numbered Operator Strip 01..15) -->
+      <div class="people-block">
+        <div class="section-head">
+          <div>
+            <div class="mono text-amber">// ЛИЧНЫЙ СОСТАВ И ОБЪЕКТЫ (01–15)</div>
+            <h2 class="section-title oswald">ЛЮДИ</h2>
+          </div>
+          <div class="slider-controls mono">
+            <button type="button" class="tool-btn" id="stripPrevBtn">←</button>
+            <span id="stripCounter">1 / 15</span>
+            <button type="button" class="tool-btn" id="stripNextBtn">→</button>
+          </div>
+        </div>
+        <div class="operator-strip" id="operatorStrip"></div>
+        <div class="operator-spotlight" id="operatorSpotlight"></div>
+      </div>
+
+      <!-- Full Filterable Dossiers + Organizations -->
+      <div class="section-head" style="margin-top: 2.5rem;">
+        <div>
+          <div class="mono text-amber">// БАЗА ДАННЫХ ПЕРСОНАЛА, ЦЕЛЕЙ И ОРГАНИЗАЦИЙ</div>
+          <h2 class="section-title">Досье и структуры</h2>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn btn-primary" id="declassifyAllBtn">Рассекретить все досье</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="dossierFilters">
+        <button type="button" class="filter-chip active" data-filter="all">Все (20)</button>
+        <button type="button" class="filter-chip" data-filter="blackthorn">ЧВК «Blackthorn» / «Металл»</button>
+        <button type="button" class="filter-chip" data-filter="hostile">Враги / «Соединение»</button>
+        <button type="button" class="filter-chip" data-filter="org">Организации и группы</button>
+      </div>
+
+      <div class="dossiers-grid" id="dossiersGrid"></div>
+    </section>
+
+    <!-- SECTION 4: FLIR THERMAL RECON & TACTICAL MAP + TIMELINE (image_9b2401.jpg + image_9a59af.jpg) -->
+    <section id="section-intel" class="workspace-section">
+      <div class="section-head">
+        <div>
+          <div class="mono text-amber">// ВОЗДУШНАЯ РАЗВЕДКА И ТАКТИЧЕСКАЯ КАРТА</div>
+          <h2 class="section-title">FLIR-тепловизор и Сектор операций</h2>
+          <p class="section-desc">Переключайте спектры тепловизора, наводите прицел на тепловые сигнатуры и исследуйте ключевые точки кампании на тактической карте.</p>
+        </div>
+      </div>
+
+      <div class="recon-grid">
+        <!-- FLIR Thermal Simulator -->
+        <div class="intel-panel">
+          <div class="panel-header flir-header">
+            <span class="mono text-emerald">// FLIR-КАМЕРА // БОРТ UH-60 «HAWK»</span>
+            <div class="flir-mode-btns" id="flirModeBtns">
+              <button type="button" class="tool-btn active" data-flir="white-hot">WHITE-HOT</button>
+              <button type="button" class="tool-btn" data-flir="black-hot">BLACK-HOT</button>
+              <button type="button" class="tool-btn" data-flir="amber-nvg">AMBER NVG</button>
+              <button type="button" class="tool-btn" data-flir="bio-scan">BIO-SCAN</button>
+            </div>
+          </div>
+
+          <div class="flir-viewport mode-white-hot" id="flirViewport">
+            <img src="assets/flir-feed.jpg" alt="FLIR тепловизионная съёмка" class="flir-img" />
+            <div class="flir-hud-overlay">
+              <div class="flir-top-left mono">
+                <div>TAD 2-1 // SIBIR-04</div>
+                <div>ACRUZ: 920 · DVT: 8</div>
+              </div>
+              <div class="flir-compass mono" id="flirCompass">AZM 042° // NNE</div>
+              <div class="flir-rec mono"><span class="status-dot status-crimson pulse"></span> RECORDING</div>
+              <div class="flir-coords mono" id="flirCoords">56.8389° N, 105.7412° E</div>
+
+              <!-- Moving targeting reticle -->
+              <div class="flir-reticle" id="flirReticle"></div>
+
+              <!-- Clickable Heat Signatures -->
+              <button type="button" class="heat-hotspot" style="left: 53%; top: 48%;" data-target-id="jeep" title="Тепловая сигнатура: Внедорожник">
+                <span class="hotspot-ring"></span>
+              </button>
+              <button type="button" class="heat-hotspot" style="left: 74%; top: 38%;" data-target-id="humvee" title="Тепловая сигнатура: Бронеавтомобиль">
+                <span class="hotspot-ring"></span>
+              </button>
+              <button type="button" class="heat-hotspot" style="left: 34%; top: 43%;" data-target-id="guard1" title="Тепловая сигнатура: Боец охраны">
+                <span class="hotspot-ring"></span>
+              </button>
+              <button type="button" class="heat-hotspot" style="left: 25%; top: 68%;" data-target-id="guard2" title="Тепловая сигнатура: Патрульный">
+                <span class="hotspot-ring"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flir-telemetry-bar mono" id="flirTelemetryBar">
+            Нажмите на любую тепловую сигнатуру на экране для захвата цели (Lock-On).
+          </div>
+        </div>
+
+        <!-- Tactical Sector Map (image_9a59af.jpg) -->
+        <div class="intel-panel">
+          <div class="panel-header flir-header">
+            <span class="mono text-amber">// ТАКТИЧЕСКАЯ КАРТА СЕКТОРА</span>
+            <button type="button" class="tool-btn" id="toggleMapLegendBtn">Скрыть легенду</button>
+          </div>
+
+          <div class="map-viewport" id="mapViewport">
+            <img src="assets/tactical-map.jpg" alt="Тактическая карта сектора операций" class="map-img" />
+            <div class="map-legend-box" id="mapLegendBox">
+              <div class="mono text-xs text-amber" style="margin-bottom: 6px;">ЛЕГЕНДА</div>
+              <div class="legend-row"><span class="map-dot dot-emerald"></span> Your Position (Борт / Сибирь)</div>
+              <div class="legend-row"><span class="map-dot dot-amber"></span> Main Objective (О’Нил / Крейвен)</div>
+              <div class="legend-row"><span class="map-dot dot-blue"></span> Support Station (Вашингтон / Швейцария)</div>
+              <div class="legend-row"><span class="map-dot dot-purple"></span> Data Station (Техас / Кондор)</div>
+              <div class="legend-row"><span class="map-dot dot-crimson"></span> Impact Area (Лаборатория / Раккун-Сити)</div>
+            </div>
+
+            <!-- Interactive Objective Markers -->
+            <button type="button" class="map-marker marker-pos" style="left: 26%; top: 24%;" data-map-id="siberia" title="Your Position: Сибирь">▲</button>
+            <button type="button" class="map-marker marker-obj" style="left: 50%; top: 49%;" data-map-id="lab" title="Main Objective: Лаборатория Крейвена">!</button>
+            <button type="button" class="map-marker marker-sup" style="left: 70%; top: 36%;" data-map-id="washington" title="Support Station: Вашингтон">⚙</button>
+            <button type="button" class="map-marker marker-sup" style="left: 34%; top: 45%;" data-map-id="switzerland" title="Support Station: Швейцария">⚙</button>
+            <button type="button" class="map-marker marker-data" style="left: 51%; top: 73%;" data-map-id="texas" title="Data Station: Техас">📡</button>
+            <button type="button" class="map-marker marker-impact" style="left: 67%; top: 57%;" data-map-id="raccoon" title="Impact Area: Раккун-Сити / БОО">☣</button>
+          </div>
+
+          <div class="map-detail-bar" id="mapDetailBar">
+            <span class="badge badge-amber">ВЫБЕРИТЕ МАРКЕР НА КАРТЕ</span>
+            <p>Нажмите на любой тактический значок на карте, чтобы просмотреть сводку сектора.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operations Timeline -->
+      <div class="intel-split" style="margin-top: 1.5rem;">
+        <div class="intel-panel">
+          <div class="panel-header">
+            <span class="mono text-emerald">// ХРОНОЛОГИЯ ОПЕРАЦИЙ (01–07)</span>
+          </div>
+          <div class="timeline-nodes" id="timelineNodes"></div>
+          <div class="timeline-detail-card" id="timelineDetailCard"></div>
+        </div>
+
+        <div class="intel-panel">
+          <div class="panel-header">
+            <span class="mono text-crimson">// МАТРИЦА БИО-УГРОЗ И СИНДИКАТА</span>
+          </div>
+          <div class="threat-cards" id="threatCards"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HUD DOSSIER MODAL (from персы.txt) -->
+  <div class="modal-overlay" id="dossierModalOverlay" role="dialog" aria-modal="true">
+    <div class="hud-interface" id="hudInterface">
+      <button type="button" class="close-btn" id="dossierCloseBtn" aria-label="Закрыть досье">✕</button>
+
+      <div class="modal-left">
+        <div class="modal-photo">
+          <img id="m-photo" src="" alt="Dossier Photo" />
+        </div>
+        <div class="modal-matrix mono">
+          801233332 35 . 1223 . 0901 . 09311 . 432<br />
+          332143413 46 . 0991 . 3321 . 09843 . 601<br />
+          738210000 31 . 9028 . 8731 . 00291 . 901<br />
+          831771209 94 . 9541 . 9431 . 02232 . 332
+        </div>
+      </div>
+
+      <div class="modal-right">
+        <div class="modal-banner">
+          <h1 id="m-code">BLACKTHORN</h1>
+        </div>
+        <div class="modal-sub" id="m-name">ОПИСАНИЕ ОБЪЕКТА</div>
+        <div class="modal-grid">
+          <div class="modal-row"><div class="modal-label">Статус:</div><div class="modal-value" id="m-status">-</div></div>
+          <div class="modal-row"><div class="modal-label">Назначение:</div><div class="modal-value" id="m-role" style="color: #64b5f6;">-</div></div>
+          <div class="modal-row"><div class="modal-label">Сектор:</div><div class="modal-value" id="m-group">-</div></div>
+          <div class="modal-row"><div class="modal-label">Истоки:</div><div class="modal-value" id="m-bg">-</div></div>
+        </div>
+        <div class="modal-red">
+          <div class="modal-red-title">/ АНАЛИТИЧЕСКАЯ СВОДКА:</div>
+          <div class="modal-red-body" id="m-summary">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chevron Fullscreen Modal -->
+  <div class="patch-modal-overlay" id="patchModalOverlay">
+    <div class="patch-modal-box">
+      <button type="button" class="close-btn" id="patchCloseBtn" aria-label="Закрыть шеврон">✕</button>
+      <div class="patch-modal-title">ОФИЦИАЛЬНЫЙ ШЕВРОН BLACKTHORN PMC</div>
+      <img id="patchLargeImg" class="patch-modal-img" src="" alt="Large Chevron" />
+    </div>
+  </div>
+
+  <footer class="hud-footer">
+    <div class="hud-footer-inner mono">
+      <span>ПРОЕКТ BLACKTHORN · СИНЯЯ РОЗА · ВСЕ ДЕЛА ЧАСТИЧНО РАССЕКРЕЧЕНЫ</span>
+      <span>WEB AUDIO ENGINE + GITHUB PAGES READY</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
